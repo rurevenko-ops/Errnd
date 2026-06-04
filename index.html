@@ -1,13 +1,1007 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>errnd-web</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>errnd. — your neighbor has what you need.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+:root{
+  --red:#ff4438;--warm:#ff6b35;--green:#2ecc71;
+  --cream:#f5f0e8;--dark:#0a0908;--card:#141210;
+  --border:rgba(255,255,255,0.06);--gray:rgba(255,255,255,0.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overscroll-behavior:none}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--dark);color:#f0ede8;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+/* THREE CANVAS — FIXED BEHIND EVERYTHING */
+#three-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;display:flex;justify-content:space-between;align-items:center;padding:0 44px;transition:background .4s,border-color .4s;border-bottom:0.5px solid transparent;}
+nav.scrolled{background:rgba(10,9,8,0.88);backdrop-filter:blur(24px);border-bottom-color:var(--border);}
+.logo{font-size:18px;font-weight:600;color:#f0ede8;letter-spacing:-.5px;text-decoration:none;}
+.logo b{color:var(--red);}
+.nav-r{display:flex;gap:20px;align-items:center;}
+.nav-a{font-size:12px;color:rgba(240,237,232,.4);background:none;border:none;cursor:pointer;font-family:inherit;transition:color .2s;padding:0;}
+.nav-a:hover{color:#f0ede8;}
+.nav-btn{font-size:12px;font-weight:500;background:rgba(255,68,56,0.14);color:var(--cream);border:0.5px solid rgba(255,68,56,0.28);padding:7px 18px;border-radius:980px;cursor:pointer;font-family:inherit;transition:background .2s;}
+.nav-btn:hover{background:rgba(255,68,56,0.26);}
+@media(max-width:600px){.nav-a{display:none}}
+
+/* NEIGHBORHOOD LABEL — follows scroll */
+#hood-label{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+  z-index:150;font-size:11px;font-weight:500;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(255,255,255,0.35);
+  background:rgba(10,9,8,0.6);backdrop-filter:blur(12px);
+  border:0.5px solid rgba(255,255,255,0.08);
+  padding:8px 20px;border-radius:980px;
+  transition:opacity .5s;pointer-events:none;
+}
+
+/* ALL SECTIONS sit above 3D bg */
+.page-content{position:relative;z-index:1;}
+
+/* HERO */
+#hero{
+  position:relative;min-height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;padding:80px 44px 60px;gap:40px;
+}
+@media(max-width:800px){#hero{grid-template-columns:1fr;padding:110px 24px 60px;text-align:center;}}
+.hero-l{position:relative;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+  color:rgba(240,237,232,.45);margin-bottom:28px;
+  background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.07);
+  padding:7px 16px;border-radius:980px;backdrop-filter:blur(12px);
+  opacity:0;transform:translateY(14px);transition:opacity .8s .2s,transform .8s .2s;
+}
+.hero-badge.show{opacity:1;transform:translateY(0);}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:bp 2s infinite;}
+@keyframes bp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.65)}}
+#hero h1{font-size:clamp(44px,6.5vw,80px);font-weight:600;line-height:1.03;letter-spacing:-.04em;color:#f0ede8;margin-bottom:22px;opacity:0;transform:translateY(18px);transition:opacity .9s .4s,transform .9s .4s;}
+#hero h1.show{opacity:1;transform:translateY(0);}
+#hero h1 .r{color:var(--red);}
+.tw{display:inline-block;border-bottom:2.5px solid var(--warm);padding-bottom:3px;min-width:4ch;color:var(--warm);}
+.hero-sub{font-size:clamp(15px,1.7vw,19px);font-weight:300;color:rgba(240,237,232,.48);max-width:480px;line-height:1.65;margin-bottom:40px;opacity:0;transform:translateY(14px);transition:opacity .8s .6s,transform .8s .6s;}
+.hero-sub.show{opacity:1;transform:translateY(0);}
+.hero-ctas{display:flex;gap:12px;align-items:center;opacity:0;transform:translateY(12px);transition:opacity .8s .75s,transform .8s .75s;}
+.hero-ctas.show{opacity:1;transform:translateY(0);}
+.btn-p{font-size:16px;font-weight:400;background:var(--red);color:#fff;border:none;padding:14px 26px;border-radius:980px;cursor:pointer;font-family:inherit;transition:background .2s,transform .15s;}
+.btn-p:hover{background:#e03428;transform:scale(1.02);}
+.btn-g{font-size:16px;font-weight:300;background:none;color:rgba(240,237,232,.58);border:none;padding:14px 0;border-bottom:1px solid rgba(240,237,232,.16);cursor:pointer;font-family:inherit;transition:color .2s,border-color .2s;}
+.btn-g:hover{color:#f0ede8;border-color:rgba(240,237,232,.5);}
+
+/* PHONE */
+.hero-r{display:flex;justify-content:center;opacity:0;transform:translateY(20px) scale(.96);transition:opacity .9s .5s,transform .9s .5s;}
+.hero-r.show{opacity:1;transform:translateY(0) scale(1);}
+.phone-wrap{width:285px;}
+.phone{width:100%;background:#0f0e0d;border-radius:42px;padding:14px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 48px 96px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,0.04),inset 0 1px 0 rgba(255,255,255,0.06);position:relative;overflow:hidden;}
+.phone::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,68,56,.14),transparent 70%);animation:pglow 5s ease-in-out infinite;}
+@keyframes pglow{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,20px)}}
+.notch{width:80px;height:22px;background:#000;border-radius:0 0 16px 16px;margin:0 auto 12px;}
+.pscreen{background:var(--dark);border-radius:28px;overflow:hidden;padding:14px;}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.ph-logo{font-size:14px;font-weight:700;color:#f0ede8;letter-spacing:-.5px;}
+.ph-logo b{color:var(--red);}
+.ph-loc{font-size:9px;color:rgba(255,255,255,.3);}
+.pf{display:flex;flex-direction:column;gap:7px;}
+.pfc{background:rgba(255,255,255,.03);border:0.5px solid rgba(255,255,255,.07);border-radius:12px;padding:10px;}
+.pfc.u{border-top:2px solid var(--red);}
+.pfc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.pfc-av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:#fff;}
+.pfc-name{font-size:9px;font-weight:500;color:#f0ede8;}
+.pfc-bdg{font-size:8px;font-weight:600;padding:2px 7px;border-radius:980px;}
+.pfc-title{font-size:10px;font-weight:500;color:#f0ede8;margin-bottom:3px;line-height:1.3;}
+.pfc-meta{font-size:8px;color:rgba(255,255,255,.22);display:flex;justify-content:space-between;}
+
+/* TICKER */
+.tkr{position:relative;z-index:1;background:rgba(18,16,14,0.75);backdrop-filter:blur(20px);border-top:0.5px solid rgba(255,255,255,.04);border-bottom:0.5px solid rgba(255,255,255,.04);padding:12px 0;overflow:hidden;}
+.tkr-inner{display:flex;animation:tkanim 32s linear infinite;width:max-content;}
+@keyframes tkanim{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tki{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 26px;font-size:12px;color:rgba(240,237,232,.28);white-space:nowrap;border-right:0.5px solid rgba(255,255,255,.04);}
+.tki strong{color:rgba(240,237,232,.72);font-weight:500;}
+.tkd{width:4px;height:4px;border-radius:50%;flex-shrink:0;}
+
+/* SECTIONS */
+.sec{position:relative;z-index:1;padding:110px 44px;}
+.sec-inner{max-width:1140px;margin:0 auto;}
+.sec-glass{background:rgba(14,12,10,0.72);backdrop-filter:blur(40px);border-top:0.5px solid rgba(255,255,255,.04);border-bottom:0.5px solid rgba(255,255,255,.04);}
+.eye{font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:rgba(240,237,232,.22);margin-bottom:14px;display:block;}
+.eye.r{color:rgba(255,68,56,.5);}
+.eye.g{color:rgba(46,204,113,.5);}
+.eye.w{color:rgba(255,107,53,.5);}
+h2.hl{font-size:clamp(34px,5vw,64px);font-weight:600;letter-spacing:-.035em;line-height:1.06;color:#f0ede8;}
+.btxt{font-size:clamp(15px,1.6vw,18px);font-weight:300;color:rgba(240,237,232,.4);line-height:1.65;max-width:540px;margin-top:16px;}
+
+/* SCROLL REVEAL */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+.rv.on{opacity:1;transform:translateY(0);}
+.d1{transition-delay:.08s}.d2{transition-delay:.17s}.d3{transition-delay:.26s}.d4{transition-delay:.35s}.d5{transition-delay:.44s}
+
+/* SPLIT */
+.split-grid{display:grid;grid-template-columns:1fr 1fr;}
+@media(max-width:700px){.split-grid{grid-template-columns:1fr;}}
+.sp{padding:80px 56px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+.sp.poster{background:rgba(255,68,56,0.04);}
+.sp.doer{background:rgba(46,204,113,0.04);}
+.sp-role{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.sp.poster .sp-role{color:var(--red);}
+.sp.doer .sp-role{color:var(--green);}
+.role-line{height:1px;width:24px;background:currentColor;}
+.sp h3{font-size:clamp(24px,3.2vw,38px);font-weight:600;letter-spacing:-.03em;color:#f0ede8;margin-bottom:14px;line-height:1.15;}
+.sp p{font-size:15px;font-weight:300;color:rgba(240,237,232,.42);line-height:1.7;max-width:380px;}
+.sc{margin-top:28px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;padding:16px 18px;max-width:330px;}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;}
+.sc-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;}
+.sc-n{font-size:10px;font-weight:500;color:#f0ede8;}
+.sc-t{font-size:8px;color:rgba(255,255,255,.22);}
+.sc-bdg{font-size:8px;font-weight:600;padding:2px 8px;border-radius:980px;}
+.sc-title{font-size:12px;font-weight:500;color:#f0ede8;margin-bottom:5px;line-height:1.3;}
+.sc-prog{margin-top:10px;height:3px;border-radius:2px;background:rgba(255,255,255,.05);overflow:hidden;}
+.sc-bar{height:100%;border-radius:2px;animation:bbar 3s ease-in-out infinite alternate;}
+@keyframes bbar{from{width:18%}to{width:92%}}
+
+/* JOURNEY */
+.j-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;position:relative;}
+@media(max-width:800px){.j-steps{grid-template-columns:repeat(2,1fr)}}
+.j-steps::before{content:'';position:absolute;top:28px;left:5%;right:5%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);}
+.jst{padding:30px 22px;text-align:center;transition:transform .25s;}
+.jst:hover{transform:translateY(-3px);}
+.j-ico{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 16px;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07);transition:background .25s,border-color .25s;}
+.jst:hover .j-ico{background:rgba(255,68,56,0.08);border-color:rgba(255,68,56,0.18);}
+.j-n{font-size:9px;font-weight:600;letter-spacing:.08em;color:rgba(240,237,232,.18);margin-bottom:7px;}
+.jst h3{font-size:15px;font-weight:600;color:#f0ede8;margin-bottom:7px;letter-spacing:-.01em;}
+.jst p{font-size:12px;font-weight:300;color:rgba(240,237,232,.32);line-height:1.65;}
+
+/* USE CASES */
+.uc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:56px;}
+@media(max-width:900px){.uc-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.uc-grid{grid-template-columns:1fr}}
+.uc{background:var(--card);border:0.5px solid rgba(255,255,255,.06);border-radius:20px;padding:26px 22px;transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .25s,box-shadow .25s;cursor:pointer;position:relative;overflow:hidden;}
+.uc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);opacity:0;transition:opacity .3s;}
+.uc:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.11);box-shadow:0 16px 40px rgba(0,0,0,.35);}
+.uc:hover::before{opacity:1;}
+.uc-ico{font-size:24px;margin-bottom:15px;display:block;}
+.uc-tag{font-size:9px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-bottom:7px;display:block;}
+.uc h3{font-size:15px;font-weight:600;color:#f0ede8;letter-spacing:-.01em;margin-bottom:8px;line-height:1.25;}
+.uc p{font-size:12px;font-weight:300;color:rgba(240,237,232,.36);line-height:1.68;}
+.uc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:13px;border-top:0.5px solid rgba(255,255,255,.04);}
+.uc-price{font-size:13px;font-weight:600;color:#f0ede8;}
+.uc-bdg{font-size:9px;font-weight:600;padding:3px 9px;border-radius:980px;}
+
+/* STATS */
+.stats-g{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.04);border:0.5px solid rgba(255,255,255,.04);border-radius:22px;overflow:hidden;margin-top:56px;}
+@media(max-width:600px){.stats-g{grid-template-columns:1fr}}
+.stat{background:var(--dark);padding:44px 32px;text-align:center;transition:background .25s;}
+.stat:hover{background:#0f0d0c;}
+.stat-n{font-size:clamp(44px,5.5vw,68px);font-weight:600;letter-spacing:-.04em;line-height:1;color:#f0ede8;margin-bottom:10px;}
+.stat-n em{font-style:normal;color:var(--red);}
+.stat-l{font-size:13px;font-weight:300;color:rgba(240,237,232,.26);line-height:1.5;}
+
+/* COMPARE */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.04);border:0.5px solid rgba(255,255,255,.04);border-radius:22px;overflow:hidden;margin-top:56px;}
+@media(max-width:580px){.cmp{grid-template-columns:1fr}}
+.cmp-c{background:var(--dark);padding:38px 32px;}
+.cmp-c.ours{background:#0c0b09;}
+.cmp-l{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin-bottom:20px;}
+.cmp-l.t{color:rgba(240,237,232,.14);}
+.cmp-l.u{color:var(--warm);}
+.cmp-row{display:flex;gap:11px;align-items:flex-start;margin-bottom:12px;font-size:13px;font-weight:300;transition:transform .15s;}
+.cmp-row:hover{transform:translateX(4px);}
+.ci{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;margin-top:1px;}
+.ci.y{background:rgba(46,204,113,.1);color:var(--green);}
+.ci.n{background:rgba(255,68,56,.07);color:rgba(255,68,56,.4);}
+
+/* MAP SECTION */
+.map-sec{position:relative;z-index:1;padding:110px 44px;background:rgba(14,12,10,0.72);backdrop-filter:blur(40px);border-top:0.5px solid rgba(255,255,255,.04);border-bottom:0.5px solid rgba(255,255,255,.04);}
+.map-inner{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:1fr 1.2fr;gap:60px;align-items:center;}
+@media(max-width:800px){.map-inner{grid-template-columns:1fr;}}
+#map-canvas{width:100%;max-width:520px;height:420px;border-radius:22px;border:0.5px solid rgba(255,255,255,0.07);background:#080706;box-shadow:0 32px 64px rgba(0,0,0,0.5);}
+.map-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;}
+.ml{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(240,237,232,.45);}
+.ml-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* LIVE POSTS */
+.posts-sec{position:relative;z-index:1;padding:110px 44px;}
+.posts-inner{max-width:1140px;margin:0 auto;}
+.h-scroll{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:4px 0 20px;margin-top:48px;-webkit-overflow-scrolling:touch;}
+.h-scroll::-webkit-scrollbar{display:none;}
+.p-card{flex-shrink:0;width:280px;background:rgba(20,18,16,0.9);border:0.5px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;transition:transform .25s,border-color .25s,box-shadow .25s;cursor:pointer;position:relative;overflow:hidden;backdrop-filter:blur(12px);}
+.p-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.13);box-shadow:0 16px 40px rgba(0,0,0,.4);}
+.p-card.urg{border-top:2px solid var(--red);}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.p-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;}
+.p-name{font-size:12px;font-weight:500;color:#f0ede8;}
+.p-rat{font-size:10px;color:rgba(240,237,232,.25);}
+.p-bdg{font-size:11px;font-weight:600;padding:3px 10px;border-radius:980px;}
+.p-type{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;}
+.p-tit{font-size:13px;font-weight:500;color:#f0ede8;margin-bottom:5px;line-height:1.35;}
+.p-des{font-size:11px;font-weight:300;color:rgba(240,237,232,.35);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.p-foot{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:0.5px solid rgba(255,255,255,.05);font-size:10px;color:rgba(240,237,232,.2);}
+
+/* STATEMENT */
+.stmt-s{position:relative;z-index:1;padding:120px 44px;text-align:center;}
+.stmt{font-size:clamp(26px,4.5vw,62px);font-weight:500;letter-spacing:-.025em;line-height:1.18;max-width:980px;margin:0 auto;color:rgba(240,237,232,.12);}
+.stmt .hi{color:#f0ede8;}.stmt .r{color:var(--warm);}
+
+/* CTA */
+.cta-s{position:relative;z-index:1;padding:130px 44px;text-align:center;}
+.cta-s h2{font-size:clamp(40px,6.5vw,78px);font-weight:600;letter-spacing:-.04em;line-height:1.04;color:#f0ede8;margin-bottom:18px;}
+.cta-s p{font-size:18px;font-weight:300;color:rgba(240,237,232,.36);max-width:480px;margin:0 auto 48px;line-height:1.6;}
+.e-form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:480px;margin:0 auto;}
+.e-form input{flex:1;min-width:210px;background:rgba(255,255,255,.05);border:0.5px solid rgba(255,255,255,.08);color:#f0ede8;padding:15px 20px;border-radius:980px;font-size:15px;font-family:inherit;font-weight:300;outline:none;transition:border-color .2s;}
+.e-form input::placeholder{color:rgba(240,237,232,.16);}
+.e-form input:focus{border-color:rgba(255,68,56,.35);}
+.e-form button{background:var(--red);color:#fff;border:none;padding:15px 26px;border-radius:980px;font-size:15px;font-weight:400;cursor:pointer;font-family:inherit;transition:background .2s,transform .15s;white-space:nowrap;}
+.e-form button:hover{background:#e03428;transform:scale(1.02);}
+.e-note{font-size:12px;font-weight:300;color:rgba(240,237,232,.16);margin-top:14px;}
+.e-note span{color:var(--green);}
+
+/* FOOTER */
+footer{position:relative;z-index:1;padding:40px 44px;background:rgba(10,9,8,.92);backdrop-filter:blur(20px);border-top:0.5px solid rgba(255,255,255,.04);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.f-logo{font-size:16px;font-weight:600;color:rgba(240,237,232,.16);letter-spacing:-.4px;}
+.f-logo b{color:var(--red);}
+.f-links{display:flex;gap:20px;}
+.f-a{font-size:12px;font-weight:300;color:rgba(240,237,232,.12);text-decoration:none;transition:color .2s;}
+.f-a:hover{color:rgba(240,237,232,.4);}
+.f-copy{font-size:11px;font-weight:300;color:rgba(240,237,232,.07);}
+</style>
+</head>
+<body>
+
+<canvas id="three-bg"></canvas>
+<div id="hood-label">Phoenix, AZ</div>
+
+<div class="page-content">
+
+<nav id="nav">
+  <a class="logo" href="#">errnd<b>.</b></a>
+  <div class="nav-r">
+    <button class="nav-a" onclick="go('how')">how it works</button>
+    <button class="nav-a" onclick="go('why')">why errnd</button>
+    <button class="nav-btn" onclick="go('cta')">join waitlist</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-l">
+    <div class="hero-badge"><div class="bdot"></div>launching in tempe, arizona — 2026</div>
+    <h1>your neighbor<br>has what you<br><span class="r"><span class="tw" id="tw">need</span>.</span></h1>
+    <p class="hero-sub">The local exchange that cuts every corporate middleman between you and the person two streets over who can help — right now.</p>
+    <div class="hero-ctas">
+      <button class="btn-p" onclick="go('cta')">Join the waitlist</button>
+      <button class="btn-g" onclick="go('how')">See how it works ↓</button>
+    </div>
+  </div>
+  <div class="hero-r">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="pscreen">
+          <div class="ph">
+            <div class="ph-logo">errnd<b>.</b></div>
+            <div class="ph-loc">📍 Tempe, AZ</div>
+          </div>
+          <div class="pf" id="phone-feed"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="tkr"><div class="tkr-inner" id="tkr"></div></div>
+
+<!-- STATEMENT -->
+<div class="stmt-s">
+  <p class="stmt rv">
+    <span class="hi">The electrician</span> doesn't need a corporation taking 40%.
+    <span class="hi">He charges $50.</span>
+    <span class="hi">You pay $56.</span>
+    <span class="r">We take $6.</span>
+    Everyone wins — except the company that was <span class="hi">never adding value anyway.</span>
+  </p>
+</div>
+
+<!-- NEIGHBORHOOD MAP -->
+<div class="map-sec">
+  <div class="map-inner">
+    <div>
+      <span class="eye r rv">your neighborhood, live</span>
+      <h2 class="hl rv d1">People nearby<br>posting right now.</h2>
+      <p class="btxt rv d2">Every dot is a real person within miles of you. Red means a need posted. Green means someone offering. When they connect — a line draws between them. That's errnd working.</p>
+      <div class="map-legend rv d3">
+        <div class="ml"><div class="ml-dot" style="background:var(--red)"></div>needs help</div>
+        <div class="ml"><div class="ml-dot" style="background:var(--green)"></div>offering something</div>
+        <div class="ml"><div class="ml-dot" style="background:var(--warm)"></div>matched & in progress</div>
+      </div>
+    </div>
+    <canvas id="map-canvas" class="rv d2"></canvas>
+  </div>
+</div>
+
+<!-- LIVE POSTS -->
+<div class="posts-sec">
+  <div class="posts-inner">
+    <span class="eye g rv">live in phoenix right now</span>
+    <h2 class="hl rv d1">Real posts.<br>Real people.<br>Right now.</h2>
+    <p class="btxt rv d2">Every post is from someone real, two to five miles from you. This is what errnd looks like on day one in your neighborhood.</p>
+    <div class="h-scroll rv d2" id="posts"></div>
+  </div>
+</div>
+
+<!-- SPLIT -->
+<div id="how" style="position:relative;z-index:1;">
+  <div class="split-grid">
+    <div class="sp poster rv">
+      <div class="sp-role"><div class="role-line"></div>the poster</div>
+      <h3>You need something done. Post it.</h3>
+      <p>Dog walked in 20 minutes. Fan fixed this afternoon. Cookies delivered to Scottsdale. Post it with a price. Someone nearby accepts.</p>
+      <div class="sc a">
+        <div class="sc-top">
+          <div style="display:flex;gap:7px;align-items:center">
+            <div class="sc-av" style="background:linear-gradient(135deg,#FF6B6B,#FF8E53)">PK</div>
+            <div><div class="sc-n">Priya K.</div><div class="sc-t">just now</div></div>
+          </div>
+          <div class="sc-bdg" style="background:rgba(255,68,56,.12);color:var(--red)">NEED</div>
+        </div>
+        <div class="sc-title">Need someone to walk my dog in 20 min 🐾</div>
+        <div style="font-size:9px;color:rgba(255,255,255,.22);margin-bottom:7px">Tempe · $18 · Golden retriever</div>
+        <div class="sc-prog"><div class="sc-bar" style="background:var(--red)"></div></div>
+        <div style="font-size:9px;color:rgba(255,255,255,.28);margin-top:7px">⚡ 3 people nearby notified</div>
+      </div>
+    </div>
+    <div class="sp doer rv d2">
+      <div class="sp-role"><div class="role-line"></div>the doer</div>
+      <h3>You have skills, time, or something to give.</h3>
+      <p>Errnd surfaces what your neighbors need. Earn cash on your own schedule. No boss. No minimum hours. No corporate cut eating 40%.</p>
+      <div class="sc">
+        <div class="sc-top">
+          <div style="display:flex;gap:7px;align-items:center">
+            <div class="sc-av" style="background:linear-gradient(135deg,#56C596,#4ECDC4)">DR</div>
+            <div><div class="sc-n">Dev R.</div><div class="sc-t">offering</div></div>
+          </div>
+          <div class="sc-bdg" style="background:rgba(46,204,113,.12);color:var(--green)">OFFER</div>
+        </div>
+        <div class="sc-title">Math tutor — Calc 1 & 2, Stats 📐</div>
+        <div style="font-size:9px;color:rgba(255,255,255,.22);margin-bottom:7px">ASU junior · 4.0 GPA · Tempe · $15/hr</div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <div style="font-size:9px;color:rgba(255,255,255,.28)">★ 4.8 · 24 completed</div>
+          <div style="font-size:9px;background:rgba(46,204,113,.1);color:var(--green);padding:2px 8px;border-radius:980px">Available now</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JOURNEY -->
+<div class="sec sec-glass">
+  <div class="sec-inner">
+    <span class="eye w rv">how every errnd works</span>
+    <h2 class="hl rv d1">From post to paid<br>in minutes.</h2>
+    <div class="j-steps">
+      <div class="jst rv d1"><div class="j-ico">✍️</div><div class="j-n">01</div><h3>Post your need</h3><p>Describe it. Set a price or mark it free. Takes 30 seconds.</p></div>
+      <div class="jst rv d2"><div class="j-ico">🔔</div><div class="j-n">02</div><h3>Neighbors notified</h3><p>Everyone nearby with matching skills gets an instant push notification.</p></div>
+      <div class="jst rv d3"><div class="j-ico">🤝</div><div class="j-n">03</div><h3>Someone accepts</h3><p>Chat to confirm. Payment held in escrow. Both sides protected.</p></div>
+      <div class="jst rv d4"><div class="j-ico">💸</div><div class="j-n">04</div><h3>Done. Payment releases.</h3><p>Mark complete. Money transfers. Rate each other. Trust builds.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- USE CASES -->
+<div class="sec" id="usecases">
+  <div class="sec-inner">
+    <span class="eye r rv">real things happening right now</span>
+    <h2 class="hl rv d1">Anything of value.<br>Within miles.</h2>
+    <p class="btxt rv d2">No category limits. No minimum price. No corporate filters.</p>
+    <div class="uc-grid" id="ucg"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="sec sec-glass">
+  <div class="sec-inner">
+    <span class="eye rv">the market reality</span>
+    <h2 class="hl rv d1">Billions locked<br>behind gatekeepers.</h2>
+    <p class="btxt rv d2">TaskRabbit, Thumbtack, Wag — they charge 30–40% and call it service. Errnd changes the math permanently.</p>
+    <div class="stats-g">
+      <div class="stat rv d1"><div class="stat-n">$800<em>B</em></div><div class="stat-l">US home services market by 2035</div></div>
+      <div class="stat rv d2"><div class="stat-n">40<em>%</em></div><div class="stat-l">avg cut taken by TaskRabbit & Wag</div></div>
+      <div class="stat rv d3"><div class="stat-n">12<em>%</em></div><div class="stat-l">errnd's fee — lowest in the market</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div class="sec" id="why">
+  <div class="sec-inner">
+    <span class="eye r rv">the honest comparison</span>
+    <h2 class="hl rv d1">Stop funding corporations<br>that add zero value.</h2>
+    <p class="btxt rv d2">You pay $200, the worker sees $120, TaskRabbit keeps $80. On errnd: you pay $56, worker keeps $50, we keep $6.</p>
+    <div class="cmp">
+      <div class="cmp-c rv d1">
+        <div class="cmp-l t">every other platform</div>
+        <div class="cmp-row"><div class="ci n">✕</div><span style="color:rgba(240,237,232,.17)">30–40% per transaction from workers</span></div>
+        <div class="cmp-row"><div class="ci n">✕</div><span style="color:rgba(240,237,232,.17)">$200 fees for a 20-minute job</span></div>
+        <div class="cmp-row"><div class="ci n">✕</div><span style="color:rgba(240,237,232,.17)">minimum booking sizes and subscriptions</span></div>
+        <div class="cmp-row"><div class="ci n">✕</div><span style="color:rgba(240,237,232,.17)">only corporate-vetted professionals</span></div>
+        <div class="cmp-row"><div class="ci n">✕</div><span style="color:rgba(240,237,232,.17)">days to get a response</span></div>
+        <div class="cmp-row"><div class="ci n">✕</div><span style="color:rgba(240,237,232,.17)">no community, no trust, no soul</span></div>
+      </div>
+      <div class="cmp-c ours rv d2">
+        <div class="cmp-l u">errnd</div>
+        <div class="cmp-row"><div class="ci y">✓</div><span style="color:rgba(240,237,232,.6)">12% flat — lowest in the market</span></div>
+        <div class="cmp-row"><div class="ci y">✓</div><span style="color:rgba(240,237,232,.6)">fair prices set by real people</span></div>
+        <div class="cmp-row"><div class="ci y">✓</div><span style="color:rgba(240,237,232,.6)">free to join, pay only when you earn</span></div>
+        <div class="cmp-row"><div class="ci y">✓</div><span style="color:rgba(240,237,232,.6)">anyone with a skill, time, or something to share</span></div>
+        <div class="cmp-row"><div class="ci y">✓</div><span style="color:rgba(240,237,232,.6)">responses in minutes</span></div>
+        <div class="cmp-row"><div class="ci y">✓</div><span style="color:rgba(240,237,232,.6)">real community, real trust, real accountability</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-s" id="cta">
+  <h2 class="rv">Be the first<br>in your block.</h2>
+  <p class="rv d1">Launching in Tempe, AZ — one neighborhood at a time. Join the waitlist and we'll reach out personally before we open the doors.</p>
+  <div class="e-form rv d2">
+    <input type="email" placeholder="your email address" id="eml"/>
+    <button onclick="signup()">Join waitlist</button>
+  </div>
+  <div class="e-note rv d3" id="enote">already <span>247 people</span> waiting in phoenix · no spam, ever</div>
+</div>
+
+<footer>
+  <div class="f-logo">errnd<b>.</b></div>
+  <div class="f-links">
+    <a class="f-a" href="#">privacy</a>
+    <a class="f-a" href="#">terms</a>
+    <a class="f-a" href="#">contact</a>
+  </div>
+  <div class="f-copy">© 2026 errnd inc. — phoenix, arizona</div>
+</footer>
+</div><!-- end page-content -->
+
+<script>
+/* ═══════════════════════════════════════════
+   THREE.JS — PHOENIX CITY WIREFRAME
+   Morphs through: Phoenix → Tempe → Scottsdale
+   as user scrolls
+═══════════════════════════════════════════ */
+(function(){
+const canvas = document.getElementById('three-bg');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ReinhardToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0a0908, 0.018);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 200);
+camera.position.set(0, 22, 48);
+camera.lookAt(0, 0, 0);
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* LIGHTS */
+scene.add(new THREE.AmbientLight(0xfff5eb, 0.3));
+const redPt = new THREE.PointLight(0xff4438, 8, 60);
+redPt.position.set(-15, 20, 10);
+scene.add(redPt);
+const warmPt = new THREE.PointLight(0xff6b35, 5, 50);
+warmPt.position.set(20, 15, 5);
+scene.add(warmPt);
+const bluePt = new THREE.PointLight(0x4488ff, 3, 40);
+bluePt.position.set(0, 30, -20);
+scene.add(bluePt);
+
+/* ── CITY GENERATOR ── */
+function makeCity(config){
+  const group = new THREE.Group();
+  const {blocks, gridW, gridD, seed, palette} = config;
+
+  // Ground grid
+  const gridGeo = new THREE.PlaneGeometry(gridW, gridD, Math.floor(gridW/2), Math.floor(gridD/2));
+  const gridMat = new THREE.MeshBasicMaterial({color:0xff4438, wireframe:true, transparent:true, opacity:0.04});
+  const grid = new THREE.Mesh(gridGeo, gridMat);
+  grid.rotation.x = -Math.PI/2;
+  group.add(grid);
+
+  // Street lines
+  const streetMat = new THREE.LineBasicMaterial({color:0xff6b35, transparent:true, opacity:0.08});
+  for(let i=-Math.floor(gridW/2); i<=Math.floor(gridW/2); i+=4){
+    const pts = [new THREE.Vector3(i,0,-gridD/2), new THREE.Vector3(i,0,gridD/2)];
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), streetMat));
+  }
+  for(let j=-Math.floor(gridD/2); j<=Math.floor(gridD/2); j+=4){
+    const pts = [new THREE.Vector3(-gridW/2,0,j), new THREE.Vector3(gridW/2,0,j)];
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), streetMat));
+  }
+
+  // Buildings
+  let rng = seed;
+  function rand(){rng=(rng*16807+0)%2147483647;return(rng-1)/2147483646;}
+
+  for(let b=0; b<blocks; b++){
+    const x = (rand()-.5)*gridW*0.9;
+    const z = (rand()-.5)*gridD*0.9;
+    const w = 1.5 + rand()*3;
+    const d = 1.5 + rand()*3;
+    const h = rand() < 0.15 ? 8+rand()*20 : 2+rand()*8;
+    const isTall = h > 15;
+
+    // Building body
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const col = palette[Math.floor(rand()*palette.length)];
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: col, metalness:0.7, roughness:0.3,
+      transparent:true, opacity: isTall ? 0.55 : 0.35,
+      emissive: col, emissiveIntensity: isTall ? 0.04 : 0.01,
+    });
+    const building = new THREE.Mesh(geo, mat);
+    building.position.set(x, h/2, z);
+    building.userData.baseY = h/2;
+    building.userData.h = h;
+    building.userData.isTall = isTall;
+    group.add(building);
+
+    // Wireframe overlay
+    const wireMat = new THREE.MeshBasicMaterial({color:col, wireframe:true, transparent:true, opacity: isTall ? 0.2 : 0.08});
+    const wire = new THREE.Mesh(geo, wireMat);
+    wire.position.copy(building.position);
+    group.add(wire);
+
+    // Windows for tall buildings
+    if(isTall){
+      const floors = Math.floor(h/2);
+      for(let f=0; f<floors; f++){
+        for(let side=0; side<2; side++){
+          const wGeo = new THREE.PlaneGeometry(w*0.6, 0.3);
+          const wMat = new THREE.MeshBasicMaterial({color:0xffeecc, transparent:true, opacity:0.15+rand()*0.25});
+          const win = new THREE.Mesh(wGeo, wMat);
+          win.position.set(x + (side===0?0:0), f*2+1.2, z + (side===0?d/2+0.01:-(d/2+0.01)));
+          win.rotation.y = side===0?0:Math.PI;
+          group.add(win);
+        }
+      }
+    }
+  }
+  return group;
+}
+
+/* CITY CONFIGS — Phoenix, Tempe, Scottsdale */
+const cities = [
+  {
+    name:'Phoenix, AZ',
+    config:{blocks:160, gridW:80, gridD:60, seed:42, palette:[0x3a1a0f, 0x2a1208, 0x4a2010, 0x1a0a05, 0x5a2a15]},
+    camPos:{x:0, y:28, z:55}, camLook:{x:0,y:0,z:0},
+    lightColor:0xff4438, lightIntensity:8,
+  },
+  {
+    name:'Tempe, AZ',
+    config:{blocks:120, gridW:60, gridD:50, seed:137, palette:[0x1a2a1a, 0x0f1f0f, 0x2a3a18, 0x0a150a, 0x1e3010]},
+    camPos:{x:-8, y:20, z:42}, camLook:{x:-4,y:0,z:0},
+    lightColor:0xff6b35, lightIntensity:6,
+  },
+  {
+    name:'Scottsdale, AZ',
+    config:{blocks:100, gridW:70, gridD:55, seed:293, palette:[0x1a1530, 0x0f0e22, 0x252040, 0x0a0918, 0x1e1838]},
+    camPos:{x:10, y:24, z:48}, camLook:{x:5,y:0,z:0},
+    lightColor:0x4488ff, lightIntensity:7,
+  },
+  {
+    name:'Mesa, AZ',
+    config:{blocks:130, gridW:75, gridD:58, seed:571, palette:[0x2a1a08, 0x1a1005, 0x3a2010, 0x150c04, 0x452515]},
+    camPos:{x:5, y:26, z:50}, camLook:{x:0,y:0,z:0},
+    lightColor:0xff9f0a, lightIntensity:7,
+  },
+];
+
+/* Build all city meshes */
+const cityGroups = cities.map(c => makeCity(c.config));
+cityGroups.forEach((g,i) => {
+  g.visible = i === 0;
+  scene.add(g);
+});
+
+/* Particles */
+const pGeo = new THREE.BufferGeometry();
+const pCount = 2000;
+const pPos = new Float32Array(pCount*3);
+const pCol = new Float32Array(pCount*3);
+for(let i=0;i<pCount;i++){
+  pPos[i*3]   = (Math.random()-.5)*120;
+  pPos[i*3+1] = Math.random()*60;
+  pPos[i*3+2] = (Math.random()-.5)*100;
+  const c = Math.random();
+  if(c<.4){pCol[i*3]=1;pCol[i*3+1]=.27;pCol[i*3+2]=.22;}
+  else if(c<.7){pCol[i*3]=1;pCol[i*3+1]=.42;pCol[i*3+2]=.21;}
+  else{pCol[i*3]=1;pCol[i*3+1]=1;pCol[i*3+2]=1;}
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol,3));
+const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({size:.08,vertexColors:true,transparent:true,opacity:.45,sizeAttenuation:true}));
+scene.add(particles);
+
+/* ── SCROLL CITY TRANSITIONS ── */
+let currentCity = 0;
+let targetCity = 0;
+let morphProgress = 1;
+const CITY_COUNT = cities.length;
+
+function getScrollCity(){
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const prog = window.scrollY / Math.max(docH, 1);
+  return Math.min(Math.floor(prog * CITY_COUNT), CITY_COUNT-1);
+}
+
+let scrollTicking = false;
+window.addEventListener('scroll', ()=>{
+  if(scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(()=>{
+    scrollTicking = false;
+    updateSceneMode();
+    const nc = getScrollCity();
+    if(nc === targetCity) return;
+    targetCity = nc;
+    morphProgress = 0;
+    cityGroups[currentCity].visible = true;
+    cityGroups[targetCity].visible = true;
+    const label = document.getElementById('hood-label');
+    if(label) label.textContent = cities[targetCity].name;
+    const cc = cities[targetCity];
+    gsap.to(camera.position, {
+      x: cc.camPos.x, y: cc.camPos.y, z: cc.camPos.z,
+      duration: 1.8, ease: 'power2.inOut', overwrite: 'auto'
+    });
+    gsap.to(redPt, {
+      intensity: cc.lightIntensity, duration: 1.4, ease: 'power2.inOut', overwrite: 'auto'
+    });
+    gsap.to(redPt.color, {
+      r: parseInt(cc.lightColor.toString(16).slice(0,2),16)/255,
+      g: parseInt(cc.lightColor.toString(16).slice(2,4),16)/255,
+      b: parseInt(cc.lightColor.toString(16).slice(4,6),16)/255,
+      duration: 1.4, overwrite: 'auto'
+    });
+  });
+}, { passive: true });
+
+/* ── MOUSE (hero only) ── */
+let mx=0, my=0, tmx=0, tmy=0;
+let calmMode = false;
+let threeActive = true;
+let frameCounter = 0;
+document.addEventListener('mousemove', e=>{
+  mx = (e.clientX/window.innerWidth-.5)*2;
+  my = -(e.clientY/window.innerHeight-.5)*2;
+}, { passive: true });
+
+function updateSceneMode(){
+  calmMode = window.scrollY > window.innerHeight * 0.85;
+  threeActive = !document.hidden;
+}
+document.addEventListener('visibilitychange', updateSceneMode);
+updateSceneMode();
+
+/* ── ANIMATION LOOP ── */
+let t = 0;
+function animate(){
+  requestAnimationFrame(animate);
+  if(!threeActive) return;
+
+  frameCounter++;
+  if(calmMode){
+    if(frameCounter % 3 !== 0) return;
+    particles.rotation.y += 0.0015;
+    renderer.render(scene, camera);
+    return;
+  }
+
+  t += 0.006;
+
+  tmx += (mx - tmx) * 0.04;
+  tmy += (my - tmy) * 0.04;
+  camera.lookAt(tmx * 0.8, tmy * 0.4, 0);
+
+  if(morphProgress < 1){
+    morphProgress = Math.min(morphProgress + 0.018, 1);
+    if(morphProgress >= 1){
+      cityGroups[currentCity].visible = false;
+      currentCity = targetCity;
+    }
+  }
+
+  redPt.position.x = Math.sin(t*0.25) * 18;
+  redPt.position.z = Math.cos(t*0.2) * 14;
+  warmPt.position.x = Math.cos(t*0.2) * 16;
+  warmPt.position.z = Math.sin(t*0.18) * 12;
+
+  particles.rotation.y = t * 0.006;
+  particles.rotation.x = t * 0.003;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+})();
+
+/* ═══════════════════════
+   NAV + HERO ENTER
+═══════════════════════ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+});
+function go(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+
+setTimeout(()=>{
+  document.querySelector('.hero-badge').classList.add('show');
+  document.querySelector('#hero h1').classList.add('show');
+  document.querySelector('.hero-sub').classList.add('show');
+  document.querySelector('.hero-ctas').classList.add('show');
+  document.querySelector('.hero-r').classList.add('show');
+},150);
+
+/* ═══════════════════════
+   TYPEWRITER
+═══════════════════════ */
+const words=['need.','have.','want.','offer.'];
+let wi=0,ci=0,del=false,twEl=document.getElementById('tw');
+function typeIt(){
+  const w=words[wi];
+  twEl.textContent=del?w.slice(0,--ci):w.slice(0,++ci);
+  if(!del&&ci===w.length){del=true;setTimeout(typeIt,2100);return;}
+  if(del&&ci===0){del=false;wi=(wi+1)%words.length;setTimeout(typeIt,320);return;}
+  setTimeout(typeIt,del?40:85);
+}
+setTimeout(typeIt,1000);
+
+/* ═══════════════════════
+   SCROLL REVEAL
+═══════════════════════ */
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target);}});},{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+/* ═══════════════════════
+   TICKER
+═══════════════════════ */
+const ticks=[
+  {t:'Dog walk needed right now',p:'$18',h:'Tempe',c:'#ff4438'},
+  {t:'Curry leaf plant cuttings',p:'Free',h:'Scottsdale',c:'#2ecc71'},
+  {t:'Math tutor — Calc & Stats',p:'$15/hr',h:'Tempe',c:'#0a84ff'},
+  {t:'Ceiling fan repair needed',p:'$40',h:'Chandler',c:'#ff4438'},
+  {t:'Cookie delivery Scottsdale',p:'$22',h:'Tempe',c:'#ff6b35'},
+  {t:'Guitar lessons — beginners',p:'$10',h:'Scottsdale',c:'#0a84ff'},
+  {t:'Help unpacking after trip',p:'$30',h:'Tempe',c:'#ff4438'},
+  {t:'Spanish tutoring available',p:'$20/hr',h:'Mesa',c:'#2ecc71'},
+  {t:'Homemade biryani to share',p:'Free',h:'Tempe',c:'#ff6b35'},
+  {t:'Furniture assembly today',p:'$35',h:'Chandler',c:'#0a84ff'},
+  {t:'Weekend dog sitting',p:'$50',h:'Scottsdale',c:'#ff4438'},
+  {t:'Python coding help',p:'$25/hr',h:'Tempe',c:'#2ecc71'},
+];
+const tkr=document.getElementById('tkr');
+tkr.innerHTML=[...ticks,...ticks].map(t=>`<div class="tki"><div class="tkd" style="background:${t.c}"></div><strong>${t.t}</strong> · ${t.p} · ${t.h}</div>`).join('');
+
+/* ═══════════════════════
+   PHONE FEED
+═══════════════════════ */
+const phonePosts=[
+  {av:'PK',c:'#FF6B6B,#FF8E53',n:'Priya K.',bdg:'NEED',bc:'rgba(255,68,56,.12)',bt:'#ff4438',title:'Dog walk — 20 min 🐾',meta:'Tempe · $18',urg:true},
+  {av:'AM',c:'#4ECDC4,#44B89A',n:'Anita M.',bdg:'FREE',bc:'rgba(46,204,113,.12)',bt:'#2ecc71',title:'Curry leaf cuttings 🌿',meta:'Scottsdale · Free',urg:false},
+  {av:'DR',c:'#56C596,#4ECDC4',n:'Dev R.',bdg:'OFFER',bc:'rgba(46,204,113,.12)',bt:'#2ecc71',title:'Math tutor available 📐',meta:'Tempe · $15/hr',urg:false},
+];
+document.getElementById('phone-feed').innerHTML=phonePosts.map(p=>`
+<div class="pfc${p.urg?' u':''}">
+  <div class="pfc-top">
+    <div style="display:flex;gap:6px;align-items:center">
+      <div class="pfc-av" style="background:linear-gradient(135deg,${p.c})">${p.av}</div>
+      <span class="pfc-name">${p.n}</span>
+    </div>
+    <div class="pfc-bdg" style="background:${p.bc};color:${p.bt}">${p.bdg}</div>
+  </div>
+  <div class="pfc-title">${p.title}</div>
+  <div class="pfc-meta"><span>${p.meta.split('·')[0].trim()}</span><span>${p.meta.split('·')[1].trim()}</span></div>
+</div>`).join('');
+
+/* ═══════════════════════
+   USE CASES
+═══════════════════════ */
+const ucs=[
+  {ico:'🐾',tag:'Pet Care',tc:'#ff9f0a',title:'Dog walked in 20 minutes',desc:'Post the need and someone two blocks away accepts. No scheduling app, no corporate cut.',price:'$15–25',badge:'NEED',bc:'rgba(255,68,56,.1)',bt:'#ff4438'},
+  {ico:'🔧',tag:'Skilled Trades',tc:'#ff4438',title:'Direct electrician, half the price',desc:'Skip the $200 corporate call. Find someone nearby who charges what the job is worth.',price:'$40–80',badge:'NEED',bc:'rgba(255,68,56,.1)',bt:'#ff4438'},
+  {ico:'📐',tag:'Tutoring',tc:'#0a84ff',title:'Math tutor, coffee shop, tonight',desc:'The ASU junior down the street has a 4.0 and wants to teach. Errnd connects you in minutes.',price:'$15/hr',badge:'OFFER',bc:'rgba(46,204,113,.1)',bt:'#2ecc71'},
+  {ico:'🌿',tag:'Community',tc:'#2ecc71',title:'Curry leaf cuttings — free',desc:"Someone's plant is overflowing. Someone else needs it. Errnd surfaces this without luck.",price:'Free',badge:'OFFER',bc:'rgba(46,204,113,.1)',bt:'#2ecc71'},
+  {ico:'📦',tag:'Errands',tc:'#ff6b35',title:'Birthday cookies delivered',desc:"Made cookies for a friend in Scottsdale. Need someone to deliver 12 miles. Done in minutes.",price:'$22',badge:'NEED',bc:'rgba(255,68,56,.1)',bt:'#ff4438'},
+  {ico:'🎸',tag:'Lessons',tc:'#0a84ff',title:'Guitar lesson this afternoon',desc:'8 years playing. Find someone nearby who teaches casually — no studio overhead.',price:'$10–20/hr',badge:'OFFER',bc:'rgba(46,204,113,.1)',bt:'#2ecc71'},
+];
+document.getElementById('ucg').innerHTML=ucs.map((u,i)=>`
+<div class="uc rv" style="transition-delay:${i*.07}s">
+  <span class="uc-ico">${u.ico}</span>
+  <span class="uc-tag" style="color:${u.tc}">${u.tag}</span>
+  <h3>${u.title}</h3>
+  <p>${u.desc}</p>
+  <div class="uc-foot">
+    <span class="uc-price">${u.price}</span>
+    <span class="uc-bdg" style="background:${u.bc};color:${u.bt}">${u.badge}</span>
+  </div>
+</div>`).join('');
+/* ═══════════════════════
+   NEIGHBORHOOD MAP
+═══════════════════════ */
+(function initMap(){
+  const canvas=document.getElementById('map-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  function resize(){
+    const r=canvas.parentElement?.getBoundingClientRect();
+    canvas.width=r?Math.min(520,r.width):520;
+    canvas.height=420;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  const streets={h:[],v:[]};
+  for(let i=0;i<7;i++) streets.h.push((i+1)/8);
+  for(let i=0;i<8;i++) streets.v.push((i+1)/9);
+
+  const labels=['dog walk','electrician','tutor','groceries','guitar lessons','curry leaf','cookies','laundry','bike repair','coding help','plumber','math help'];
+  const nodes=[];
+  const types=['need','offer','matched'];
+  for(let i=0;i<26;i++){
+    nodes.push({
+      x:.08+Math.random()*.84, y:.08+Math.random()*.84,
+      type:types[Math.floor(Math.random()*types.length)],
+      label:labels[Math.floor(Math.random()*labels.length)],
+      size:3+Math.random()*3,
+      phase:Math.random()*Math.PI*2,
+      speed:.4+Math.random()*.6,
+      matched:null,
+      opacity:.4+Math.random()*.6,
+    });
+  }
+  const needs=nodes.filter(n=>n.type==='need');
+  const offers=nodes.filter(n=>n.type==='offer');
+  needs.slice(0,5).forEach((n,i)=>{if(offers[i]){n.matched=offers[i];offers[i].matched=n;}});
+
+  let t=0;
+  let mapVisible=false, mapFrame=null;
+
+  function draw(){
+    if(!mapVisible) return;
+    const W=canvas.width,H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#080706';ctx.fillRect(0,0,W,H);
+
+    // Grid
+    ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
+    streets.h.forEach(y=>{ctx.beginPath();ctx.moveTo(0,y*H);ctx.lineTo(W,y*H);ctx.stroke();});
+    streets.v.forEach(x=>{ctx.beginPath();ctx.moveTo(x*W,0);ctx.lineTo(x*W,H);ctx.stroke();});
+
+    // Block highlights
+    ctx.fillStyle='rgba(255,100,50,0.012)';
+    [[.1,.1,.35,.3],[.55,.45,.3,.35],[.12,.6,.3,.28]].forEach(([x,y,w,h])=>ctx.fillRect(x*W,y*H,w*W,h*H));
+
+    // Connection lines
+    nodes.forEach(n=>{
+      if(n.matched&&n.type==='need'){
+        const prog=(Math.sin(t*.8+n.phase)*.5+.5);
+        const alpha=.12+prog*.22;
+        const mx1=n.x*W,my1=n.y*H,mx2=n.matched.x*W,my2=n.matched.y*H;
+        const grad=ctx.createLinearGradient(mx1,my1,mx2,my2);
+        grad.addColorStop(0,'rgba(255,68,56,'+alpha+')');
+        grad.addColorStop(.5,'rgba(255,107,53,'+(alpha*1.4)+')');
+        grad.addColorStop(1,'rgba(46,204,113,'+alpha+')');
+        ctx.strokeStyle=grad;ctx.lineWidth=1;
+        ctx.setLineDash([4,6]);ctx.lineDashOffset=-t*12;
+        ctx.beginPath();ctx.moveTo(mx1,my1);ctx.lineTo(mx2,my2);ctx.stroke();
+        ctx.setLineDash([]);
+        // Moving dot
+        const tp=(t*.28)%1;
+        ctx.beginPath();ctx.arc(mx1+(mx2-mx1)*tp,my1+(my2-my1)*tp,2,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,107,53,0.85)';ctx.fill();
+      }
+    });
+
+    // Nodes
+    nodes.forEach(n=>{
+      const nx=n.x*W,ny=n.y*H;
+      const pulse=Math.sin(t*n.speed+n.phase)*.4+.6;
+      const col=n.type==='need'?'255,68,56':n.type==='offer'?'46,204,113':'255,107,53';
+      const grd=ctx.createRadialGradient(nx,ny,0,nx,ny,n.size*4);
+      grd.addColorStop(0,'rgba('+col+','+(0.14*pulse*n.opacity)+')');
+      grd.addColorStop(1,'rgba('+col+',0)');
+      ctx.beginPath();ctx.arc(nx,ny,n.size*4,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();
+      if(n.type==='need'){
+        ctx.beginPath();ctx.arc(nx,ny,n.size*(1.5+pulse*2),0,Math.PI*2);
+        ctx.strokeStyle='rgba('+col+','+(0.18*pulse)+')';ctx.lineWidth=.8;ctx.stroke();
+      }
+      ctx.beginPath();ctx.arc(nx,ny,n.size,0,Math.PI*2);
+      ctx.fillStyle='rgba('+col+','+(0.72*n.opacity)+')';ctx.fill();
+      ctx.font='9px Inter,sans-serif';ctx.fillStyle='rgba(240,237,232,0.45)';
+      ctx.fillText(n.label,nx+n.size+4,ny+3);
+    });
+
+    // You dot
+    const cx=W*.5,cy=H*.5;
+    ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,10+Math.sin(t*2)*2,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.lineWidth=1;ctx.stroke();
+    ctx.font='10px Inter,sans-serif';ctx.fillStyle='rgba(255,255,255,0.45)';ctx.fillText('you',cx+9,cy+4);
+
+    t+=.016;mapFrame=requestAnimationFrame(draw);
+  }
+
+  new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        if(!mapVisible){ mapVisible=true; draw(); }
+      } else {
+        mapVisible=false;
+        if(mapFrame){ cancelAnimationFrame(mapFrame); mapFrame=null; }
+      }
+    });
+  }, { threshold: 0.08 }).observe(canvas);
+})();
+
+/* ═══════════════════════
+   LIVE POSTS
+═══════════════════════ */
+(function renderPosts(){
+  const postsData=[
+    {t:'need',f:'cash',cat:'Pet Care',title:'Need someone to walk my dog in 20 min',desc:'Golden retriever, super friendly. 30 min walk around the block.',p:18,h:'Tempe',ago:'2 min ago',n:'Priya K.',av:'PK',c:'#FF6B6B,#FF8E53',r:4.9,urg:true},
+    {t:'offer',f:'free',cat:'Plants & Garden',title:'Fresh curry leaf cuttings — free to take',desc:'My curry leaf plant is overflowing. Come pick up anytime today.',p:null,h:'Scottsdale',ago:'14 min ago',n:'Anita M.',av:'AM',c:'#4ECDC4,#44B89A',r:5.0,urg:false},
+    {t:'need',f:'cash',cat:'Home & Repairs',title:'Ceiling fan stopped — need an electrician',desc:"Fan not spinning, lights still work. Don't want to pay $200 to a company.",p:40,h:'Chandler',ago:'45 min ago',n:'Marcus T.',av:'MT',c:'#FFD93D,#FF9A3C',r:4.7,urg:false},
+    {t:'offer',f:'cash',cat:'Tutoring',title:'Math tutor — Calc 1 & 2, Stats',desc:'ASU junior, 4.0 GPA. Meet at any Tempe library or coffee shop.',p:15,h:'Tempe',ago:'31 min ago',n:'Dev R.',av:'DR',c:'#56C596,#4ECDC4',r:4.8,urg:false},
+    {t:'need',f:'cash',cat:'Errands',title:'Deliver my cookies to friend in Scottsdale',desc:'Made birthday cookies. Need someone to deliver — ~12 miles total.',p:22,h:'Tempe',ago:'1 hr ago',n:'Sofia L.',av:'SL',c:'#C77DFF,#9B5DE5',r:4.9,urg:false},
+    {t:'offer',f:'cash',cat:'Lessons',title:'Guitar lessons — beginners very welcome',desc:'8 years playing. Acoustic or electric. First lesson $10 to vibe check.',p:10,h:'Scottsdale',ago:'2 hrs ago',n:'Jake W.',av:'JW',c:'#4D96FF,#4361EE',r:4.6,urg:false},
+  ];
+  const el=document.getElementById('posts');
+  if(!el) return;
+  el.innerHTML=postsData.map(p=>{
+    const fr=p.f==='free',nd=p.t==='need';
+    return`<div class="p-card${p.urg?' urg':''}">
+      <div class="pc-top">
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="p-av" style="background:linear-gradient(135deg,${p.c})">${p.av}</div>
+          <div><div class="p-name">${p.n}</div><div class="p-rat">★ ${p.r}</div></div>
+        </div>
+        <div class="p-bdg" style="background:${fr?'rgba(46,204,113,.1)':nd?'rgba(255,68,56,.1)':'rgba(46,204,113,.1)'};color:${fr?'#2ecc71':nd?'#ff4438':'#2ecc71'}">${fr?'Free':'$'+p.p}</div>
+      </div>
+      <div class="p-type" style="color:${nd?'#ff4438':'#2ecc71'}">${nd?'needs':'offers'} · ${p.cat}</div>
+      <div class="p-tit">${p.title}</div>
+      <div class="p-des">${p.desc}</div>
+      <div class="p-foot"><span>📍 ${p.h}</span><span>${p.ago}</span></div>
+    </div>`;
+  }).join('');
+
+})();
+
+/* ═══════════════════════
+   SIGNUP
+═══════════════════════ */
+function signup(){
+  const v=document.getElementById('eml').value;
+  if(!v||!v.includes('@'))return;
+  document.getElementById('enote').innerHTML='<span style="color:#2ecc71;font-weight:500">you\'re on the list. we\'ll reach out personally before we open doors. 🙌</span>';
+  document.getElementById('eml').value='';
+}
+</script>
+</body>
 </html>
